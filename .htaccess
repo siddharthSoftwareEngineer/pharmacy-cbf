@@ -1,0 +1,12 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Deny access to sensitive files and directories
+    RewriteRule ^(\.env|composer\.|package\.|phpunit\.|artisan|storage/|database/|bootstrap/|config/|routes/|tests/) - [F,L,NC]
+
+    # Route all requests to /public
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+Options -Indexes

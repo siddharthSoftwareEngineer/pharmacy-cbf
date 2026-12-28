@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: var(--pharmacy-font, 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif);
+    --color-brand-primary: var(--brand-primary, #0F766E);
+    --color-brand-accent: var(--brand-accent, #0F2942);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        font-size: 16px;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+.brand-bg {
+    background-color: var(--brand-primary, #0F766E);
+}
+
+.brand-text {
+    color: var(--brand-primary, #0F766E);
+}
+
+.brand-border {
+    border-color: var(--brand-primary, #0F766E);
+}
+
+.accent-bg {
+    background-color: var(--brand-accent, #0F2942);
+}
+
+.accent-text {
+    color: var(--brand-accent, #0F2942);
+}
+
+.public-container {
+    width: 100%;
+    max-width: 1600px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+    .public-container {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .public-container {
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+    }
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+}
