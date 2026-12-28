@@ -13,7 +13,7 @@
         @csrf
         <div class="flex-1 min-w-[260px]">
             <label class="block text-xs font-semibold">Website Base URL (Used for QR Destination Links)</label>
-            <input type="url" name="base_url" value="{{ config('app.url') }}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
+            <input type="url" name="base_url" value="{{ url('/') }}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
         </div>
         @can('qr_codes.create')
             <button type="submit" class="rounded-xl bg-teal-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-teal-800">Regenerate All QR Codes</button>

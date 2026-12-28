@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SiteDataService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -59,6 +60,6 @@ class NavigationMenu extends Model
             return route($this->route_name);
         }
 
-        return $this->url ?: '#';
+        return filled($this->url) ? SiteDataService::resolveUrl($this->url) : '#';
     }
 }

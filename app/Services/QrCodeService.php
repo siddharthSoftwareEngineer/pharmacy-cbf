@@ -22,7 +22,8 @@ class QrCodeService
      */
     public function generateAll(?string $baseUrl = null): array
     {
-        $base = rtrim($baseUrl ?: config('app.url', url('/')), '/');
+        $defaultBase = app()->runningInConsole() ? config('app.url', url('/')) : url('/');
+        $base = rtrim($baseUrl ?: $defaultBase, '/');
 
         $definitions = [
             'homepage' => [

@@ -9,6 +9,7 @@ use App\Models\SeoSetting;
 use App\Models\WebsiteSetting;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class SiteDataService
 {
@@ -61,7 +62,7 @@ class SiteDataService
             'show_codebitsflow_branding' => WebsiteSetting::getValue('show_codebitsflow_branding', '1') === '1',
             'header_announcement' => WebsiteSetting::getValue('header_announcement', ''),
             'header_cta_text' => WebsiteSetting::getValue('header_cta_text', 'Check Medicine Stock'),
-            'header_cta_url' => WebsiteSetting::getValue('header_cta_url', '/medicines'),
+            'header_cta_url' => self::resolveUrl(WebsiteSetting::getValue('header_cta_url', '/medicines'), 'medicines.index'),
             // Mandatory compliance disclosures remain visible by policy
             'show_mandatory_licences' => true,
             'show_mandatory_pharmacists' => true,
@@ -115,6 +116,33 @@ class SiteDataService
             'ga_id' => $seo?->google_analytics_id ?: SeoSetting::query()->whereNotNull('google_analytics_id')->value('google_analytics_id'),
             'gsc_meta' => $seo?->google_search_console_meta ?: SeoSetting::query()->whereNotNull('google_search_console_meta')->value('google_search_console_meta'),
         ];
+    }
+
+    public static function resolveUrl(?string $path, ?string $fallbackRoute = null): string
+    {
+        $trimmed = trim((string) $path);
+
+        if ($trimmed === '') {
+            return $fallbackRoute && app('router')->has($fallbackRoute) ? route($fallbackRoute) : url('/');
+        }
+
+        if (Str::startsWith($trimmed, ['http://', 'https://', 'mailto:', 'tel:', '#'])) {
+            return $trimmed;
+        }
+
+        $basePath = rtrim(request()->getBaseUrl(), '/');
+        if ($basePath !== '' && ($trimmed === $basePath || Str::startsWith($trimmed, $basePath.'/'))) {
+            $trimmed = Str::after($trimmed, $basePath);
+        }
+
+        $pathPart = $trimmed;
+        $suffix = '';
+        if (preg_match('/^([^?#]*)([?#].*)$/', $trimmed, $matches) === 1) {
+            $pathPart = $matches[1];
+            $suffix = $matches[2];
+        }
+
+        return url('/'.ltrim($pathPart, '/')).$suffix;
     }
 
     public function clearAllCache(): void

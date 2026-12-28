@@ -77,4 +77,19 @@ class PublicWebsiteAndSearchTest extends TestCase
         $this->get(route('home'))->assertOk();
         $this->get(route('home'))->assertOk();
     }
+
+    public function test_header_cta_url_resolves_relative_to_subdirectory_base_path(): void
+    {
+        $this->withServerVariables([
+            'SCRIPT_NAME' => '/pharmacy-cbf/index.php',
+            'PHP_SELF' => '/pharmacy-cbf/index.php',
+            'SCRIPT_FILENAME' => public_path('index.php'),
+            'HTTP_HOST' => 'projects.codebitsflow.com',
+            'HTTPS' => 'on',
+        ])
+            ->get('https://projects.codebitsflow.com/pharmacy-cbf/contact-us')
+            ->assertOk()
+            ->assertSee('href="https://projects.codebitsflow.com/pharmacy-cbf/medicines"', false)
+            ->assertDontSee('href="/medicines"', false);
+    }
 }

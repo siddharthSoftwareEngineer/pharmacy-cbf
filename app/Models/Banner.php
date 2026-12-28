@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SiteDataService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,5 +39,15 @@ class Banner extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('display_order');
+    }
+
+    public function resolvedButtonUrl(): string
+    {
+        return SiteDataService::resolveUrl($this->button_url, 'medicines.index');
+    }
+
+    public function resolvedSecondaryButtonUrl(): string
+    {
+        return SiteDataService::resolveUrl($this->secondary_button_url, 'contact');
     }
 }
