@@ -50,11 +50,13 @@ class HomeController extends Controller
     public function about(SiteDataService $siteData): View
     {
         $profile = $siteData->profile();
+        $pharmacists = Pharmacist::query()->publiclyVisible()->get();
+        $licences = DrugLicence::query()->publiclyVisible()->orderBy('id')->get();
         $services = Service::query()->published()->get();
-        $galleryItems = Gallery::query()->published()->limit(6)->get();
+        $galleryItems = Gallery::query()->published()->with('category')->limit(6)->get();
         $seo = $siteData->seoFor('about', 'About Us');
 
-        return view('public.about', compact('profile', 'services', 'galleryItems', 'seo'));
+        return view('public.about', compact('profile', 'pharmacists', 'licences', 'services', 'galleryItems', 'seo'));
     }
 
     public function drugLicence(SiteDataService $siteData): View

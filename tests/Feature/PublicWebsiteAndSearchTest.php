@@ -23,7 +23,12 @@ class PublicWebsiteAndSearchTest extends TestCase
         $medicine = Medicine::firstOrFail();
 
         $this->get(route('home'))->assertOk()->assertSee('Your Trusted Pharmacy for Quality Healthcare');
-        $this->get(route('about'))->assertOk();
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('Our Registered Pharmacists')
+            ->assertSee('Dr. Amitabh Tiwari (Sample)')
+            ->assertSee('Our Pharmacy Services')
+            ->assertSee('Pharmacy Photographs');
         $this->get(route('drug-licence'))->assertOk();
         $this->get(route('pharmacists'))->assertOk();
         $this->get(route('medicines.index'))->assertOk();
