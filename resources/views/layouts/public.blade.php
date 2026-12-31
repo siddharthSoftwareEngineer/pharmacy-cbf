@@ -87,21 +87,27 @@
 <body class="min-h-screen bg-slate-50 text-base text-slate-800 antialiased" x-data="{ mobileMenuOpen: false }">
 
     {{-- Top Regulatory & Contact Strip --}}
-    <div class="accent-bg text-white text-sm">
-        <div class="public-container flex flex-wrap items-center justify-between gap-3 py-2.5">
-            <div class="flex items-center gap-2.5">
+    <div class="accent-bg text-white text-xs sm:text-sm">
+        <div class="public-container flex items-center justify-between gap-3 py-2 sm:py-2.5">
+            <div class="hidden md:flex items-center gap-2 min-w-0">
                 <i data-lucide="shield-check" class="h-4 w-4 text-teal-300 shrink-0"></i>
                 <span class="font-medium">{{ $appearance['header_announcement'] ?: $pharmacyName.' • Transparent Medicine Availability & Pharmacy Disclosures' }}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-5 text-slate-200">
+            <div class="flex w-full md:w-auto items-center justify-between md:justify-end gap-3 sm:gap-5 text-slate-200">
                 @if($profile?->contact_number)
-                    <a href="tel:{{ $telDigits }}" class="inline-flex items-center gap-1.5 font-medium hover:text-white transition">
-                        <i data-lucide="phone" class="h-4 w-4 text-teal-300"></i>
+                    <a href="tel:{{ $telDigits }}" class="inline-flex items-center gap-1.5 font-medium hover:text-white transition shrink-0">
+                        <i data-lucide="phone" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-teal-300 shrink-0"></i>
                         <span>{{ $profile->contact_number }}</span>
                     </a>
                 @endif
+                @if($profile?->email)
+                    <a href="mailto:{{ $profile->email }}" class="inline-flex items-center gap-1.5 font-medium hover:text-white transition min-w-0">
+                        <i data-lucide="mail" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-teal-300 shrink-0"></i>
+                        <span class="truncate max-w-[185px] sm:max-w-none">{{ $profile->email }}</span>
+                    </a>
+                @endif
                 @if($profile?->last_inventory_updated_at)
-                    <span class="hidden sm:inline-flex items-center gap-1.5 text-teal-200">
+                    <span class="hidden lg:inline-flex items-center gap-1.5 text-teal-200 shrink-0">
                         <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
                         Stock Updated: <strong class="text-white">{{ $profile->last_inventory_updated_at->format('d M Y, h:i A') }}</strong>
                     </span>
@@ -112,10 +118,10 @@
 
     {{-- Sticky Navigation Header --}}
     <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-sm">
-        <div class="public-container flex items-center justify-between gap-4 py-3.5">
+        <div class="public-container flex items-center justify-between gap-4 py-3 sm:py-3.5">
             <a href="{{ route('home') }}" class="flex items-center gap-3 shrink-0">
                 @if($logoUrl)
-                    <img src="{{ $logoUrl }}" alt="{{ $pharmacyName }}" class="h-12 w-auto max-w-[210px] object-contain">
+                    <img src="{{ $logoUrl }}" alt="{{ $pharmacyName }}" class="h-10 sm:h-12 w-auto max-w-[180px] sm:max-w-[210px] object-contain">
                 @else
                     <div class="flex h-11 w-11 items-center justify-center rounded-xl brand-bg text-white shadow-sm">
                         <i data-lucide="cross" class="h-6 w-6"></i>
@@ -279,20 +285,20 @@
     </footer>
 
     {{-- Floating Call & WhatsApp Buttons --}}
-    <div class="fixed bottom-6 right-6 z-40 flex flex-col gap-3 no-print">
+    <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col gap-2.5 sm:gap-3 no-print">
         @if($whatsappDigits)
             <a href="https://wa.me/{{ $whatsappDigits }}?text={{ urlencode('Hello, I would like to enquire about medicine availability at '.$pharmacyName) }}"
                target="_blank" rel="noopener noreferrer"
-               class="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xl hover:bg-emerald-700 hover:scale-105 transition"
+               class="flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xl hover:bg-emerald-700 hover:scale-105 transition"
                title="WhatsApp Pharmacy">
-                <i data-lucide="message-circle" class="h-7 w-7"></i>
+                <i data-lucide="message-circle" class="h-5 w-5 sm:h-7 sm:w-7"></i>
             </a>
         @endif
         @if($telDigits)
             <a href="tel:{{ $telDigits }}"
-               class="flex h-14 w-14 items-center justify-center rounded-full brand-bg text-white shadow-xl hover:opacity-95 hover:scale-105 transition"
+               class="flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-full brand-bg text-white shadow-xl hover:opacity-95 hover:scale-105 transition"
                title="Call Pharmacy">
-                <i data-lucide="phone-call" class="h-6 w-6"></i>
+                <i data-lucide="phone-call" class="h-5 w-5 sm:h-6 sm:w-6"></i>
             </a>
         @endif
     </div>

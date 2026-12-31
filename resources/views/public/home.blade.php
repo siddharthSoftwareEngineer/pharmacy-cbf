@@ -6,101 +6,148 @@
 @php
     $hero = $banners->first();
     $appearance = app(\App\Services\SiteDataService::class)->appearance();
+    $desktopHeroImage = $hero?->desktop_image_path ?: (file_exists(public_path('uploads/samples/pharmacy-hero.jpg')) ? 'samples/pharmacy-hero.jpg' : null);
+    $mobileHeroImage = $hero?->mobile_image_path ?: $desktopHeroImage;
+    $cardShowcaseImage = ($galleryItems->first()?->image_path) ?: $desktopHeroImage;
 @endphp
 
 {{-- Full-Width Hero Banner + Instant Medicine Search --}}
 @if($appearance['show_hero_section'])
 <section class="relative overflow-hidden accent-bg text-white">
     <div class="absolute inset-0">
-        @if($hero?->desktop_image_path)
-            <img src="{{ $media->publicUrl($hero->desktop_image_path) }}" alt="{{ $hero->title }}" class="h-full w-full object-cover opacity-35">
+        @if($mobileHeroImage)
+            <img src="{{ $media->publicUrl($mobileHeroImage) }}" alt="{{ $hero?->title ?: $profile?->pharmacy_name }}" class="h-full w-full object-cover object-center opacity-50 sm:hidden">
         @endif
-        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-teal-950/75"></div>
+        @if($desktopHeroImage)
+            <img src="{{ $media->publicUrl($desktopHeroImage) }}" alt="{{ $hero?->title ?: $profile?->pharmacy_name }}" class="hidden h-full w-full object-cover object-center opacity-55 sm:block">
+        @endif
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/90 via-slate-950/75 to-teal-950/75 lg:bg-gradient-to-r lg:from-slate-950/92 lg:via-slate-900/78 lg:to-teal-950/45"></div>
     </div>
 
-    <div class="relative public-container py-16 sm:py-20 lg:py-24">
-        <div class="grid gap-12 lg:grid-cols-12 lg:items-center">
+    <div class="relative public-container py-8 sm:py-16 lg:py-22">
+        <div class="grid gap-7 sm:gap-10 lg:gap-12 lg:grid-cols-12 lg:items-center">
             <div class="lg:col-span-7">
-                <span class="inline-flex items-center gap-2 rounded-full bg-teal-500/20 border border-teal-300/35 px-4 py-1.5 text-sm font-semibold text-teal-200">
-                    <i data-lucide="shield-check" class="h-4 w-4"></i>
-                    {{ $hero?->badge_text ?: 'Licensed Pharmacy • Registered Pharmacist Supervision' }}
+                <span class="inline-flex items-center gap-2 rounded-full bg-teal-500/25 border border-teal-300/40 px-3 sm:px-4 py-1.5 text-[11px] sm:text-sm font-semibold leading-snug text-teal-100 backdrop-blur-xs">
+                    <i data-lucide="shield-check" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-teal-300"></i>
+                    <span>{{ $hero?->badge_text ?: 'Licensed Pharmacy • Registered Pharmacist Supervision' }}</span>
                 </span>
 
-                <h1 class="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.12]">
+                <h1 class="mt-4 sm:mt-5 text-[1.75rem] leading-[1.15] font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
                     {{ $hero?->title ?: 'Your Trusted Pharmacy for Quality Healthcare' }}
                 </h1>
-                <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-200 sm:text-xl">
+                <p class="mt-3 sm:mt-5 max-w-2xl text-[15px] leading-relaxed text-slate-200 sm:text-lg lg:text-xl">
                     {{ $hero?->subtitle ?: 'Explore medicine availability, registered pharmacist information and transparent pharmacy services.' }}
                 </p>
 
                 {{-- Medicine Search Bar --}}
-                <form action="{{ route('medicines.index') }}" method="GET" class="mt-8 flex flex-col gap-2.5 rounded-2xl bg-white p-2.5 shadow-2xl sm:flex-row">
+                <form action="{{ route('medicines.index') }}" method="GET" class="mt-5 sm:mt-8 flex flex-col gap-2 rounded-2xl bg-white p-2 sm:p-2.5 shadow-2xl sm:flex-row">
                     <div class="relative flex-1">
-                        <i data-lucide="search" class="pointer-events-none absolute left-4 top-4 h-5 w-5 text-slate-400"></i>
-                        <input type="text" name="search" placeholder="Search medicine name, generic salt, or brand..."
-                               class="w-full rounded-xl border-0 bg-transparent py-3.5 pl-12 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none">
+                        <i data-lucide="search" class="pointer-events-none absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400"></i>
+                        <input type="text" name="search" placeholder="Search medicine, generic salt, or brand..."
+                               class="w-full rounded-xl border-0 bg-transparent py-3 sm:py-3.5 pl-11 sm:pl-12 pr-3 sm:pr-4 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none">
                     </div>
-                    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl brand-bg px-7 py-3.5 text-base font-semibold text-white shadow-sm hover:opacity-95 transition">
-                        <i data-lucide="search" class="h-5 w-5"></i>
-                        Search Availability
+                    <button type="submit" class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl brand-bg px-6 py-3 sm:py-3.5 text-sm sm:text-base font-semibold text-white shadow-sm hover:opacity-95 transition">
+                        <i data-lucide="search" class="h-4 w-4 sm:h-5 sm:w-5"></i>
+                        <span>Search Availability</span>
                     </button>
                 </form>
 
-                <div class="mt-7 flex flex-wrap items-center gap-5 text-sm text-teal-100">
+                {{-- Quick Status & Mobile Action Links --}}
+                <div class="mt-4 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-5 text-xs sm:text-sm text-teal-100">
                     @if($profile?->last_inventory_updated_at)
-                        <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2">
-                            <i data-lucide="refresh-cw" class="h-4 w-4 text-teal-300"></i>
-                            Last Inventory Update: <strong class="text-white">{{ $profile->last_inventory_updated_at->format('d M Y, h:i A') }}</strong>
+                        <span class="inline-flex items-center gap-2 self-start rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 backdrop-blur-xs">
+                            <i data-lucide="refresh-cw" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-teal-300"></i>
+                            <span>Updated: <strong class="text-white">{{ $profile->last_inventory_updated_at->format('d M Y, h:i A') }}</strong></span>
                         </span>
                     @endif
-                    <a href="{{ route('drug-licence') }}" class="inline-flex items-center gap-2 font-semibold text-white hover:text-teal-200 transition">
-                        <i data-lucide="file-badge" class="h-5 w-5 text-teal-300"></i>
-                        View Drug Licences &rarr;
-                    </a>
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                        <a href="{{ route('drug-licence') }}" class="inline-flex items-center gap-1.5 font-semibold text-white hover:text-teal-200 transition">
+                            <i data-lucide="file-badge" class="h-4 w-4 shrink-0 text-teal-300"></i>
+                            <span>View Drug Licences &rarr;</span>
+                        </a>
+                        @if($appearance['show_price_transparency_link'])
+                            <a href="{{ route('prices.index') }}" class="inline-flex items-center gap-1.5 font-semibold text-teal-200 hover:text-white transition">
+                                <i data-lucide="indian-rupee" class="h-4 w-4 shrink-0 text-teal-300"></i>
+                                <span>Price List</span>
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </div>
 
-            {{-- Trust Highlights Card --}}
+            {{-- Visual Pharmacy Showcase + Trust Highlights Card --}}
             <div class="lg:col-span-5">
-                <div class="rounded-3xl border border-white/20 bg-white/10 p-7 backdrop-blur-md shadow-2xl">
-                    <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-5">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-teal-300">Regulatory Transparency</p>
-                            <h2 class="mt-1 text-xl font-bold text-white">{{ $profile?->pharmacy_name }}</h2>
+                <div class="overflow-hidden rounded-3xl border border-white/20 bg-slate-950/60 backdrop-blur-md shadow-2xl">
+                    {{-- Framed Pharmacy Interior Photo Header --}}
+                    <div class="relative h-36 sm:h-44 w-full overflow-hidden bg-slate-900">
+                        @if($cardShowcaseImage)
+                            <img src="{{ $media->publicUrl($cardShowcaseImage) }}" alt="{{ $profile?->pharmacy_name }}" class="h-full w-full object-cover object-center">
+                        @endif
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/15"></div>
+                        <div class="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-600/95 px-3 py-1 text-[11px] font-bold text-white shadow-sm">
+                                <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+                                Verified Disclosures
+                            </span>
+                            @if($profile?->establishment_year)
+                                <span class="rounded-full bg-slate-950/75 border border-white/25 px-3 py-1 text-[11px] font-semibold text-teal-200 backdrop-blur-xs">
+                                    Est. {{ $profile->establishment_year }}
+                                </span>
+                            @endif
                         </div>
-                        <span class="shrink-0 rounded-xl bg-emerald-500/25 border border-emerald-400/30 px-3.5 py-1.5 text-xs font-bold text-emerald-200">Verified Disclosures</span>
+                        <div class="absolute bottom-3 left-4 right-4">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-teal-300 drop-shadow-xs">Regulatory Transparency</p>
+                            <h2 class="text-base sm:text-xl font-bold text-white leading-snug drop-shadow-xs">{{ $profile?->pharmacy_name }}</h2>
+                        </div>
                     </div>
 
-                    <dl class="mt-5 space-y-4 text-base">
+                    <div class="p-4 sm:p-6 space-y-3">
                         @if($licences->isNotEmpty())
-                            <div class="flex items-start justify-between gap-4">
-                                <dt class="text-slate-300">Primary Drug Licence</dt>
-                                <dd class="text-right font-bold text-white">{{ $licences->first()->licence_number }}</dd>
+                            <div class="rounded-2xl border border-white/10 bg-white/10 px-4 py-3">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-teal-200">Primary Drug Licence</div>
+                                <div class="mt-0.5 text-sm sm:text-base font-bold text-white break-words">{{ $licences->first()->licence_number }}</div>
                             </div>
                         @endif
-                        @if($pharmacists->isNotEmpty())
-                            <div class="flex items-start justify-between gap-4">
-                                <dt class="text-slate-300">Lead Pharmacist</dt>
-                                <dd class="text-right font-semibold text-white">{{ $pharmacists->first()->full_name }} <span class="block text-sm text-teal-200">Reg: {{ $pharmacists->first()->registration_number }}</span></dd>
-                            </div>
-                        @endif
-                        @if($profile?->city)
-                            <div class="flex items-start justify-between gap-4">
-                                <dt class="text-slate-300">Location</dt>
-                                <dd class="text-right font-medium text-slate-100">{{ $profile->city }}, {{ $profile->state }}</dd>
-                            </div>
-                        @endif
-                    </dl>
 
-                    <div class="mt-7 grid grid-cols-2 gap-3.5">
-                        <a href="{{ route('medicines.index') }}" class="flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold accent-text hover:bg-slate-100 transition shadow-sm">
-                            <i data-lucide="pill" class="h-4 w-4 brand-text"></i>
-                            Medicine Stock
-                        </a>
-                        <a href="{{ route('pharmacists') }}" class="flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20 transition">
-                            <i data-lucide="user-check" class="h-4 w-4 text-teal-300"></i>
-                            Pharmacists
-                        </a>
+                        @if($pharmacists->isNotEmpty())
+                            @php $leadPharmacist = $pharmacists->first(); @endphp
+                            <div class="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/10 px-4 py-3">
+                                @if($leadPharmacist->photo_path)
+                                    <img src="{{ $media->publicUrl($leadPharmacist->photo_path) }}" alt="{{ $leadPharmacist->full_name }}"
+                                         class="h-12 w-12 shrink-0 rounded-xl object-cover border border-white/25 bg-white">
+                                @else
+                                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-500/25 text-teal-200">
+                                        <i data-lucide="user-round-check" class="h-6 w-6"></i>
+                                    </div>
+                                @endif
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-teal-200">Lead Registered Pharmacist</div>
+                                    <div class="text-sm sm:text-base font-bold text-white truncate">{{ $leadPharmacist->full_name }}</div>
+                                    <div class="text-xs font-medium text-teal-200">Reg: {{ $leadPharmacist->registration_number }}</div>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if($profile?->city)
+                            <div class="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs sm:text-sm">
+                                <span class="inline-flex items-center gap-1.5 text-slate-300">
+                                    <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-teal-300"></i>
+                                    Location
+                                </span>
+                                <span class="font-semibold text-white text-right">{{ $profile->city }}, {{ $profile->state }}</span>
+                            </div>
+                        @endif
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <a href="{{ route('medicines.index') }}" class="flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-white px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold accent-text hover:bg-slate-100 transition shadow-sm">
+                                <i data-lucide="pill" class="h-4 w-4 shrink-0 brand-text"></i>
+                                <span>Medicine Stock</span>
+                            </a>
+                            <a href="{{ route('pharmacists') }}" class="flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-white/25 bg-white/10 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white hover:bg-white/20 transition">
+                                <i data-lucide="user-check" class="h-4 w-4 shrink-0 text-teal-300"></i>
+                                <span>Pharmacists</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -110,8 +157,8 @@
 @endif
 
 {{-- Pharmacy Intro + Drug Licence & Opening Hours --}}
-<section class="public-container py-14">
-    <div class="grid gap-8 lg:grid-cols-3">
+<section class="public-container py-10 sm:py-14">
+    <div class="grid gap-6 sm:gap-8 lg:grid-cols-3">
         <div class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm hover:shadow-md transition">
             <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 brand-text">
                 <i data-lucide="building-2" class="h-6 w-6"></i>
